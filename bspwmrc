@@ -75,5 +75,15 @@ bsp-layout set tall 9 -- --master-size 0.5
 # Fix cursor
 #xsetroot -cursor_name left_ptr
 
+# GDM has already exported the X11 session to the user manager.
+# The parent configuration supplies the optional Pegasus4 session integration.
+if [[ $BSPWM_HOST_NAME == Pegasus4 && ${XDG_SESSION_TYPE:-} == x11 ]]; then
+    session_start="$HOME/.config/systemd/user/scripts/bspwm-session-start.py"
+    if [[ -r $session_start ]]; then
+        /usr/bin/python3 -I -B "$session_start" ||
+            printf '%s\n' 'bspwm: could not request the desktop session target' >&2
+    fi
+fi
+
 # Startups
 "$BSPWM_CONFIG_DIR/autostart"
