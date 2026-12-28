@@ -24,7 +24,13 @@ super + shift + r
     bspc wm -r ;notify-send "bspwm neu gestartet"
 
 super + shift + q
-    pkill -15 -x brave 2>/dev/null; sleep 0.3; bspc quit
+    session_exit="$HOME/.config/systemd/user/scripts/bspwm-session-exit.py"; \
+    if [ "$BSPWM_HOST_NAME" = Pegasus4 ] && [ -r "$session_exit" ] && \
+        systemctl --user --quiet is-active bspwm-session.target; then \
+        /usr/bin/python3 -I -B "$session_exit" logout; \
+    else \
+        pkill -15 -x brave 2>/dev/null; sleep 0.3; bspc quit; \
+    fi
 
 # kill client
 super + shift + c
